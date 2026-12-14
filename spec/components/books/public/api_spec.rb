@@ -85,4 +85,16 @@ RSpec.describe Books::Public::Api do
       expect(api.find_book_with_borrowing_history(0)).to be_nil
     end
   end
+
+  describe "#find_books" do
+    it "returns the books with the given ids" do
+      book = create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+
+      result = api.find_books([ book.id ])
+
+      expect(result).to eq([
+        Books::Domain::Book.new(id: book.id, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+      ])
+    end
+  end
 end

@@ -20,6 +20,10 @@ module Borrowings
       def book_borrowing_history(book_id)
         Queries::BookBorrowingHistory.new.call(book_id)
       end
+
+      def send_return_reminders(date)
+        Commands::SendReturnReminders.new.call(date)
+      end
     end
   end
 end
