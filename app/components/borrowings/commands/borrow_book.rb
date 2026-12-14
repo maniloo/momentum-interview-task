@@ -7,9 +7,9 @@ module Borrowings
         book_id = attributes[:book_id]
         reader_id = attributes[:reader_id]
 
-        return Common::FailedResult.new(book_id: [ "does not exist" ]) if books_api.find_book(book_id).nil?
-        return Common::FailedResult.new(reader_id: [ "does not exist" ]) if readers_api.find_reader(reader_id).nil?
-        return Common::FailedResult.new(book_id: [ "is already borrowed" ]) if Queries::BookBorrowed.new.call(book_id)
+        return failure(book_id: [ "does not exist" ]) if books_api.find_book(book_id).nil?
+        return failure(reader_id: [ "does not exist" ]) if readers_api.find_reader(reader_id).nil?
+        return failure(book_id: [ "is already borrowed" ]) if Queries::BookBorrowed.new.call(book_id)
 
         borrow_date = Date.current
         borrowing = Domain::Borrowing.new(
@@ -24,6 +24,10 @@ module Borrowings
       end
 
       private
+
+      def failure(details)
+        Common::FailedResult.new(Common::Error.invalid(details))
+      end
 
       def books_api
         @books_api ||= Books::Public::Api.new

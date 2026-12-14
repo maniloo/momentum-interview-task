@@ -4,23 +4,31 @@ module Borrowings
       DAYS_BEFORE_DUE_DATE = 3
 
       def call(date)
-        records = db_model.where(return_date: nil, due_date: [ date, date + DAYS_BEFORE_DUE_DATE ])
-                          .order(:due_date, :id).to_a
-        books = books_api.find_books(records.map(&:book_id).uniq).index_by(&:id)
-        readers = readers_api.find_readers(records.map(&:reader_id).uniq).index_by(&:id)
+        borrowings = db_model.where(return_date: nil, due_date: [ date, date + DAYS_BEFORE_DUE_DATE ])
+                             .order(:due_date, :id).map { |record| to_domain(record) }
+        books = books_api.find_books(borrowings.map(&:book_id).uniq).index_by(&:id)
+        readers = readers_api.find_readers(borrowings.map(&:reader_id).uniq).index_by(&:id)
 
-        records.map do |record|
+        borrowings.map do |borrowing|
           Domain::ReturnReminder.new(
-            borrowing_id: record.id,
-            kind: record.due_date == date ? :due_today : :due_soon,
-            due_date: record.due_date,
-            book: books.fetch(record.book_id),
-            reader: readers.fetch(record.reader_id)
+            borrowing_id: borrowing.id,
+            kind: borrowing.due_date == date ? :due_today : :due_soon,
+            due_date: borrowing.due_date,
+            book: books.fetch(borrowing.book_id),
+            reader: readers.fetch(borrowing.reader_id)
           )
         end
       end
 
       private
+
+      def to_domain(record)
+        mapper.to_domain(record)
+      end
+
+      def mapper
+        @mapper ||= Repositories::BorrowingMapper.new
+      end
 
       def db_model
         Models::Borrowing

@@ -5,7 +5,7 @@ module Books
         record = db_model.create!(to_db(book))
         Common::SuccessResult.new(to_domain(record))
       rescue ActiveRecord::RecordInvalid => e
-        Common::FailedResult.new(e.record.errors.to_hash)
+        Common::FailedResult.new(Common::Error.invalid(e.record.errors.to_hash))
       end
 
       def find(id)
@@ -15,7 +15,7 @@ module Books
 
       def delete(id)
         record = db_model.find_by(id: id)
-        return Common::FailedResult.new(:not_found) unless record
+        return Common::FailedResult.new(Common::Error.not_found) unless record
 
         record.destroy!
         Common::SuccessResult.new(to_domain(record))

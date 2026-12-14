@@ -2,21 +2,29 @@ module Borrowings
   module Queries
     class BookBorrowingHistory
       def call(book_id)
-        records = db_model.where(book_id: book_id).order(borrow_date: :desc, id: :desc).to_a
-        readers = readers_api.find_readers(records.map(&:reader_id).uniq).index_by(&:id)
+        borrowings = db_model.where(book_id: book_id).order(borrow_date: :desc, id: :desc).map { |record| to_domain(record) }
+        readers = readers_api.find_readers(borrowings.map(&:reader_id).uniq).index_by(&:id)
 
-        records.map do |record|
+        borrowings.map do |borrowing|
           Domain::BorrowingWithReader.new(
-            id: record.id,
-            borrow_date: record.borrow_date,
-            due_date: record.due_date,
-            return_date: record.return_date,
-            reader: readers.fetch(record.reader_id)
+            id: borrowing.id,
+            borrow_date: borrowing.borrow_date,
+            due_date: borrowing.due_date,
+            return_date: borrowing.return_date,
+            reader: readers.fetch(borrowing.reader_id)
           )
         end
       end
 
       private
+
+      def to_domain(record)
+        mapper.to_domain(record)
+      end
+
+      def mapper
+        @mapper ||= Repositories::BorrowingMapper.new
+      end
 
       def db_model
         Models::Borrowing

@@ -19,7 +19,7 @@ RSpec.describe Borrowings::Commands::BorrowBook do
     result = described_class.new.call(book_id: 0, reader_id: reader.id)
 
     expect(result).to be_a(Common::FailedResult)
-    expect(result.error).to eq(book_id: [ "does not exist" ])
+    expect(result.error).to eq(Common::Error.invalid(book_id: [ "does not exist" ]))
     expect(Borrowings::Models::Borrowing.count).to eq(0)
   end
 
@@ -29,7 +29,7 @@ RSpec.describe Borrowings::Commands::BorrowBook do
     result = described_class.new.call(book_id: book.id, reader_id: 0)
 
     expect(result).to be_a(Common::FailedResult)
-    expect(result.error).to eq(reader_id: [ "does not exist" ])
+    expect(result.error).to eq(Common::Error.invalid(reader_id: [ "does not exist" ]))
     expect(Borrowings::Models::Borrowing.count).to eq(0)
   end
 
@@ -41,7 +41,7 @@ RSpec.describe Borrowings::Commands::BorrowBook do
     result = described_class.new.call(book_id: book.id, reader_id: reader.id)
 
     expect(result).to be_a(Common::FailedResult)
-    expect(result.error).to eq(book_id: [ "is already borrowed" ])
+    expect(result.error).to eq(Common::Error.invalid(book_id: [ "is already borrowed" ]))
     expect(Borrowings::Models::Borrowing.count).to eq(1)
   end
 

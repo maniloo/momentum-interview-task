@@ -2,7 +2,9 @@ module Books
   module Commands
     class DeleteBook
       def call(id)
-        return Common::FailedResult.new(id: [ "is currently borrowed" ]) if borrowings_api.book_borrowed?(id)
+        if borrowings_api.book_borrowed?(id)
+          return Common::FailedResult.new(Common::Error.invalid(id: [ "is currently borrowed" ]))
+        end
 
         Repositories::BookRepository.new.delete(id)
       end
