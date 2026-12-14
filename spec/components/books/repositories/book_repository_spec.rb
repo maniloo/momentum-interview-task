@@ -25,4 +25,27 @@ RSpec.describe Books::Repositories::BookRepository do
       expect(Books::Models::Book.count).to eq(0)
     end
   end
+
+  describe "#delete" do
+    it "removes the book and returns it" do
+      record = create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+
+      result = described_class.new.delete(record.id)
+
+      expect(result).to be_a(Common::SuccessResult)
+      expect(result.data).to be_a(Books::Domain::Book)
+      expect(result.data).to have_attributes(id: record.id, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+      expect(Books::Models::Book.exists?(record.id)).to be(false)
+    end
+
+    it "returns a not found error when the book does not exist" do
+      create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+
+      result = described_class.new.delete(0)
+
+      expect(result).to be_a(Common::FailedResult)
+      expect(result.error).to eq(:not_found)
+      expect(Books::Models::Book.count).to eq(1)
+    end
+  end
 end

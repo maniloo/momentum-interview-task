@@ -14,6 +14,21 @@ module Books
         end
       end
 
+      def destroy
+        validation = Schemas::DeleteBookSchema.call(id: params[:id])
+        return render_errors(validation.errors.to_h) if validation.failure?
+
+        result = Public::Api.new.delete_book(validation.to_h[:id])
+
+        if result.success?
+          head :no_content
+        elsif result.error == :not_found
+          render json: { errors: { id: [ "not found" ] } }, status: :not_found
+        else
+          render_errors(result.error)
+        end
+      end
+
       private
 
       def book_params

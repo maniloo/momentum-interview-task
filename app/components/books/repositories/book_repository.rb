@@ -8,6 +8,14 @@ module Books
         Common::FailedResult.new(e.record.errors.to_hash)
       end
 
+      def delete(id)
+        record = Models::Book.find_by(id: id)
+        return Common::FailedResult.new(:not_found) unless record
+
+        record.destroy!
+        Common::SuccessResult.new(to_domain(record))
+      end
+
       private
 
       def to_domain(record)
