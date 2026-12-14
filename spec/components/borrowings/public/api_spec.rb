@@ -45,4 +45,20 @@ RSpec.describe Borrowings::Public::Api do
       expect(result.error).to eq(:not_found)
     end
   end
+
+  describe "#book_borrowed?" do
+    it "returns true when the book is borrowed and not returned" do
+      book = create(:book)
+      create(:borrowing, book_id: book.id, return_date: nil)
+
+      expect(api.book_borrowed?(book.id)).to be(true)
+    end
+
+    it "returns false when the book is not borrowed" do
+      book = create(:book)
+      create(:borrowing, book_id: book.id, borrow_date: Date.new(2026, 12, 1), return_date: Date.new(2026, 12, 10))
+
+      expect(api.book_borrowed?(book.id)).to be(false)
+    end
+  end
 end
