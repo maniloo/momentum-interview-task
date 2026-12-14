@@ -1,16 +1,18 @@
 module Books
   module Commands
     class AddBook
-      def call(params)
-        validation = Schemas::AddBookSchema.call(params)
-        return Common::FailedResult.new(validation.errors.to_h) if validation.failure?
-
-        attributes = validation.to_h
+      def call(attributes)
         if Queries::SerialNumberTaken.new.call(attributes[:serial_number])
           return Common::FailedResult.new(serial_number: [ "is already taken" ])
         end
 
-        Repositories::BookRepository.new.create(Domain::Book.new(id: nil, **attributes))
+        book = Domain::Book.new(
+          id: nil,
+          serial_number: attributes[:serial_number],
+          title: attributes[:title],
+          author: attributes[:author]
+        )
+        Repositories::BookRepository.new.create(book)
       end
     end
   end
