@@ -1,0 +1,60 @@
+x-app: &app
+  build: .
+  image: momentum-dev
+  volumes:
+    - .:/app:z
+    - bundle:/usr/local/bundle
+  environment: &app-env
+    RAILS_ENV: development
+    DB_HOST: db
+    DB_USERNAME: postgres
+    DB_PASSWORD: postgres
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  stdin_open: true
+  tty: true
+
+services:
+  db:
+    image: postgres:19.0-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8.12.2-alpine
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    <<: *app
+    environment:
+      <<: *app-env
+      PREPARE_DB: "true"
+    ports:
+      - "3000:3000"
+
+  sidekiq:
+    <<: *app
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+
+volumes:
+  postgres:
+  redis:
+  bundle:

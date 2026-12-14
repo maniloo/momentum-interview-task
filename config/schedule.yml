@@ -1,0 +1,7 @@
+# Cron jobs managed by sidekiq-cron.
+# Format: https://github.com/sidekiq-cron/sidekiq-cron
+heartbeat:
+  cron: "*/5 * * * *"
+  class: "HeartbeatJob"
+  queue: low
+  description: "Example cron job - logs a heartbeat every 5 minutes"
