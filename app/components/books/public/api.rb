@@ -9,6 +9,10 @@ module Books
         Commands::DeleteBook.new.call(id)
       end
 
+      def list_books_with_borrowing_status
+        Queries::BooksWithBorrowingStatus.new.call
+      end
+
       def find_book(id)
         Repositories::BookRepository.new.find(id)
       end

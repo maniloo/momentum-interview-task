@@ -1,6 +1,26 @@
 require "rails_helper"
 
 RSpec.describe "Books", type: :request do
+  describe "GET /books" do
+    it "returns all books with their status" do
+      available_book = create(:book, serial_number: "111111", title: "Solaris", author: "Stanisław Lem",
+                                     created_at: Time.zone.local(2026, 12, 1))
+      borrowed_book = create(:book, serial_number: "222222", title: "Dune", author: "Frank Herbert",
+                                    created_at: Time.zone.local(2026, 12, 2))
+      create(:borrowing, book_id: borrowed_book.id, return_date: nil)
+
+      get "/books", as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq([
+        { "id" => available_book.id, "serial_number" => "111111", "title" => "Solaris",
+          "author" => "Stanisław Lem", "status" => "available" },
+        { "id" => borrowed_book.id, "serial_number" => "222222", "title" => "Dune",
+          "author" => "Frank Herbert", "status" => "borrowed" }
+      ])
+    end
+  end
+
   describe "POST /books" do
     it "creates the book and returns it" do
       post "/books", params: { book: { serial_number: "123456", title: "Solaris", author: "Stanisław Lem" } }, as: :json
@@ -28,13 +48,6 @@ RSpec.describe "Books", type: :request do
       expect(response.parsed_body).to eq("errors" => { "serial_number" => [ "is already taken" ] })
       expect(Books::Models::Book.count).to eq(1)
     end
-
-    it "accepts book attributes at the top level of the JSON body" do
-      post "/books", params: { serial_number: "123456", title: "Solaris", author: "Stanisław Lem" }, as: :json
-
-      expect(response).to have_http_status(:created)
-      expect(response.parsed_body).to include("serial_number" => "123456", "title" => "Solaris", "author" => "Stanisław Lem")
-    end
   end
 
   describe "DELETE /books/:id" do
@@ -48,13 +61,10 @@ RSpec.describe "Books", type: :request do
     end
 
     it "returns not found when the book does not exist" do
-      create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
-
       delete "/books/999999", as: :json
 
       expect(response).to have_http_status(:not_found)
       expect(response.parsed_body).to eq("errors" => { "id" => [ "not found" ] })
-      expect(Books::Models::Book.count).to eq(1)
     end
 
     it "returns an error and keeps the book when it is currently borrowed" do

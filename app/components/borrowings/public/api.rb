@@ -12,6 +12,10 @@ module Borrowings
       def book_borrowed?(book_id)
         Queries::BookBorrowed.new.call(book_id)
       end
+
+      def borrowed_book_ids(book_ids)
+        Queries::BorrowedBookIds.new.call(book_ids)
+      end
     end
   end
 end

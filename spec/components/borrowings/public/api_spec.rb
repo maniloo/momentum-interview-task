@@ -61,4 +61,14 @@ RSpec.describe Borrowings::Public::Api do
       expect(api.book_borrowed?(book.id)).to be(false)
     end
   end
+
+  describe "#borrowed_book_ids" do
+    it "returns the ids of the given books that are currently borrowed" do
+      borrowed_book = create(:book)
+      create(:borrowing, book_id: borrowed_book.id, return_date: nil)
+      available_book = create(:book)
+
+      expect(api.borrowed_book_ids([ borrowed_book.id, available_book.id ])).to eq(Set[borrowed_book.id])
+    end
+  end
 end
