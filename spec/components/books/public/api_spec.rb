@@ -55,4 +55,17 @@ RSpec.describe Books::Public::Api do
       expect(api.find_book(0)).to be_nil
     end
   end
+
+  describe "#list_books_with_borrowing_status" do
+    it "returns all books with their borrowing status" do
+      available_book = create(:book, created_at: Time.zone.local(2026, 12, 1))
+      borrowed_book = create(:book, created_at: Time.zone.local(2026, 12, 2))
+      create(:borrowing, book_id: borrowed_book.id, return_date: nil)
+
+      result = api.list_books_with_borrowing_status
+
+      expect(result).to all(be_a(Books::Domain::BookWithBorrowingStatus))
+      expect(result.map { |book| [ book.id, book.borrowed ] }).to eq([ [ available_book.id, false ], [ borrowed_book.id, true ] ])
+    end
+  end
 end

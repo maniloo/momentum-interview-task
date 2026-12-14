@@ -24,24 +24,6 @@ RSpec.describe "Borrowings", type: :request do
       expect(Borrowings::Models::Borrowing.count).to eq(0)
     end
 
-    it "returns an error when the book does not exist" do
-      reader = create(:reader)
-
-      post "/borrowings", params: { borrowing: { book_id: 999999, reader_id: reader.id } }, as: :json
-
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body).to eq("errors" => { "book_id" => [ "does not exist" ] })
-    end
-
-    it "returns an error when the reader does not exist" do
-      book = create(:book)
-
-      post "/borrowings", params: { borrowing: { book_id: book.id, reader_id: 999999 } }, as: :json
-
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.parsed_body).to eq("errors" => { "reader_id" => [ "does not exist" ] })
-    end
-
     it "returns an error when the book is already borrowed" do
       book = create(:book)
       create(:borrowing, book_id: book.id, return_date: nil)

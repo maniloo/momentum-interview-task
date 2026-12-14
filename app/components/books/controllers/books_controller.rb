@@ -1,6 +1,12 @@
 module Books
   module Controllers
     class BooksController < ApplicationController
+      def index
+        books = books_api.list_books_with_borrowing_status
+
+        render json: Serializers::BookListSerializer.new(books).as_json
+      end
+
       def create
         validation = Schemas::AddBookSchema.call(book_params)
         return render_errors(validation.errors.to_h) if validation.failure?
