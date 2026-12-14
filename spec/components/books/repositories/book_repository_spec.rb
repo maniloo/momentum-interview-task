@@ -1,0 +1,28 @@
+require "rails_helper"
+
+RSpec.describe Books::Repositories::BookRepository do
+  describe "#create" do
+    it "persists the book and returns it with an id" do
+      book = Books::Domain::Book.new(id: nil, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+
+      result = described_class.new.create(book)
+
+      expect(result).to be_a(Common::SuccessResult)
+      expect(result.data).to be_a(Books::Domain::Book)
+      expect(result.data.id).to be_present
+      expect(result.data).to have_attributes(serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+      expect(Books::Models::Book.find(result.data.id))
+        .to have_attributes(serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+    end
+
+    it "returns a failed result when the record is invalid" do
+      book = Books::Domain::Book.new(id: nil, serial_number: "123456", title: "Solaris", author: nil)
+
+      result = described_class.new.create(book)
+
+      expect(result).to be_a(Common::FailedResult)
+      expect(result.error).to eq(author: [ "can't be blank" ])
+      expect(Books::Models::Book.count).to eq(0)
+    end
+  end
+end
