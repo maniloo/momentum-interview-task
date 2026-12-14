@@ -40,4 +40,19 @@ RSpec.describe Books::Public::Api do
       expect(result.error).to eq(:not_found)
     end
   end
+
+  describe "#find_book" do
+    it "returns the book" do
+      book = create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+
+      result = api.find_book(book.id)
+
+      expect(result).to be_a(Books::Domain::Book)
+      expect(result).to have_attributes(id: book.id, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+    end
+
+    it "returns nil when the book does not exist" do
+      expect(api.find_book(0)).to be_nil
+    end
+  end
 end

@@ -26,6 +26,22 @@ RSpec.describe Books::Repositories::BookRepository do
     end
   end
 
+  describe "#find" do
+    it "returns the book" do
+      record = create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+
+      book = described_class.new.find(record.id)
+
+      expect(book).to eq(
+        Books::Domain::Book.new(id: record.id, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+      )
+    end
+
+    it "returns nil when the book does not exist" do
+      expect(described_class.new.find(0)).to be_nil
+    end
+  end
+
   describe "#delete" do
     it "removes the book and returns it" do
       record = create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")

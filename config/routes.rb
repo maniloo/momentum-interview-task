@@ -13,6 +13,12 @@ Rails.application.routes.draw do
 
   resources :books, only: %i[create destroy], module: "books/controllers"
 
+  scope module: "borrowings/controllers" do
+    resources :borrowings, only: :create do
+      resource :return, only: :create
+    end
+  end
+
   # Defines the root path route ("/")
   # root "posts#index"
 end
