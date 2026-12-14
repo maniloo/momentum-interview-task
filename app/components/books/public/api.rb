@@ -16,6 +16,10 @@ module Books
       def find_book(id)
         Repositories::BookRepository.new.find(id)
       end
+
+      def find_book_with_borrowing_history(id)
+        Queries::BookWithBorrowingHistory.new.call(id)
+      end
     end
   end
 end

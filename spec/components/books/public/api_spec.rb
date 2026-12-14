@@ -68,4 +68,21 @@ RSpec.describe Books::Public::Api do
       expect(result.map { |book| [ book.id, book.borrowed ] }).to eq([ [ available_book.id, false ], [ borrowed_book.id, true ] ])
     end
   end
+
+  describe "#find_book_with_borrowing_history" do
+    it "returns the book with its borrowing history" do
+      book = create(:book)
+      borrowing = create(:borrowing, book_id: book.id, return_date: nil)
+
+      result = api.find_book_with_borrowing_history(book.id)
+
+      expect(result).to be_a(Books::Domain::BookWithBorrowingHistory)
+      expect(result.id).to eq(book.id)
+      expect(result.borrowings.map(&:id)).to eq([ borrowing.id ])
+    end
+
+    it "returns nil when the book does not exist" do
+      expect(api.find_book_with_borrowing_history(0)).to be_nil
+    end
+  end
 end

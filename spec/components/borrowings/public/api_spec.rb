@@ -71,4 +71,18 @@ RSpec.describe Borrowings::Public::Api do
       expect(api.borrowed_book_ids([ borrowed_book.id, available_book.id ])).to eq(Set[borrowed_book.id])
     end
   end
+
+  describe "#book_borrowing_history" do
+    it "returns the book's borrowings with their readers" do
+      book = create(:book)
+      reader = create(:reader)
+      borrowing = create(:borrowing, book_id: book.id, reader_id: reader.id, return_date: nil)
+
+      result = api.book_borrowing_history(book.id)
+
+      expect(result).to all(be_a(Borrowings::Domain::BorrowingWithReader))
+      expect(result.map(&:id)).to eq([ borrowing.id ])
+      expect(result.first.reader).to have_attributes(id: reader.id)
+    end
+  end
 end
