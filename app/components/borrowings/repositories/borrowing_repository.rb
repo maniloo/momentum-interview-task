@@ -5,9 +5,9 @@ module Borrowings
         record = db_model.create!(to_db(borrowing))
         Common::SuccessResult.new(to_domain(record))
       rescue ActiveRecord::RecordInvalid => e
-        Common::FailedResult.new(e.record.errors.to_hash)
+        Common::FailedResult.new(Common::Error.invalid(e.record.errors.to_hash))
       rescue ActiveRecord::RecordNotUnique
-        Common::FailedResult.new(book_id: [ "is already borrowed" ])
+        Common::FailedResult.new(Common::Error.invalid(book_id: [ "is already borrowed" ]))
       end
 
       def find(id)
@@ -17,12 +17,12 @@ module Borrowings
 
       def update(borrowing)
         record = db_model.find_by(id: borrowing.id)
-        return Common::FailedResult.new(:not_found) unless record
+        return Common::FailedResult.new(Common::Error.not_found) unless record
 
         record.update!(to_db(borrowing))
         Common::SuccessResult.new(to_domain(record))
       rescue ActiveRecord::RecordInvalid => e
-        Common::FailedResult.new(e.record.errors.to_hash)
+        Common::FailedResult.new(Common::Error.invalid(e.record.errors.to_hash))
       end
 
       private

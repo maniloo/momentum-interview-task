@@ -15,7 +15,7 @@ RSpec.describe Books::Commands::AddBook do
     result = described_class.new.call(serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
 
     expect(result).to be_a(Common::FailedResult)
-    expect(result.error).to eq(serial_number: [ "is already taken" ])
+    expect(result.error).to eq(Common::Error.invalid(serial_number: [ "is already taken" ]))
     expect(Books::Models::Book.count).to eq(1)
   end
 end

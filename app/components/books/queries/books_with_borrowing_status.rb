@@ -2,21 +2,23 @@ module Books
   module Queries
     class BooksWithBorrowingStatus
       def call
-        records = db_model.order(:created_at, :id).to_a
-        borrowed_book_ids = borrowings_api.borrowed_book_ids(records.map(&:id))
+        books = db_model.order(:created_at, :id).map { |record| to_domain(record) }
+        borrowed_book_ids = borrowings_api.borrowed_book_ids(books.map(&:id))
 
-        records.map do |record|
-          Domain::BookWithBorrowingStatus.new(
-            id: record.id,
-            serial_number: record.serial_number,
-            title: record.title,
-            author: record.author,
-            borrowed: borrowed_book_ids.include?(record.id)
-          )
+        books.map do |book|
+          Domain::BookWithBorrowingStatus.new(**book.to_h, borrowed: borrowed_book_ids.include?(book.id))
         end
       end
 
       private
+
+      def to_domain(record)
+        mapper.to_domain(record)
+      end
+
+      def mapper
+        @mapper ||= Repositories::BookMapper.new
+      end
 
       def db_model
         Models::Book

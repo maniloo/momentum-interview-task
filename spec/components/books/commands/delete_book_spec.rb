@@ -17,7 +17,7 @@ RSpec.describe Books::Commands::DeleteBook do
     result = described_class.new.call(0)
 
     expect(result).to be_a(Common::FailedResult)
-    expect(result.error).to eq(:not_found)
+    expect(result.error).to eq(Common::Error.not_found)
     expect(Books::Models::Book.count).to eq(1)
   end
 
@@ -28,7 +28,7 @@ RSpec.describe Books::Commands::DeleteBook do
     result = described_class.new.call(book.id)
 
     expect(result).to be_a(Common::FailedResult)
-    expect(result.error).to eq(id: [ "is currently borrowed" ])
+    expect(result.error).to eq(Common::Error.invalid(id: [ "is currently borrowed" ]))
     expect(Books::Models::Book.exists?(book.id)).to be(true)
     expect(Borrowings::Models::Borrowing.where(book_id: book.id).count).to eq(1)
   end

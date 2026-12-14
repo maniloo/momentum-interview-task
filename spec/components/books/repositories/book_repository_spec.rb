@@ -21,7 +21,7 @@ RSpec.describe Books::Repositories::BookRepository do
       result = described_class.new.create(book)
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(author: [ "can't be blank" ])
+      expect(result.error).to eq(Common::Error.invalid(author: [ "can't be blank" ]))
       expect(Books::Models::Book.count).to eq(0)
     end
   end
@@ -60,7 +60,7 @@ RSpec.describe Books::Repositories::BookRepository do
       result = described_class.new.delete(0)
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(:not_found)
+      expect(result.error).to eq(Common::Error.not_found)
       expect(Books::Models::Book.count).to eq(1)
     end
   end

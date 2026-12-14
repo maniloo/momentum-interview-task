@@ -18,7 +18,7 @@ RSpec.describe Books::Public::Api do
       result = api.add_book(serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(serial_number: [ "is already taken" ])
+      expect(result.error).to eq(Common::Error.invalid(serial_number: [ "is already taken" ]))
     end
   end
 
@@ -37,7 +37,7 @@ RSpec.describe Books::Public::Api do
       result = api.delete_book(0)
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(:not_found)
+      expect(result.error).to eq(Common::Error.not_found)
     end
   end
 

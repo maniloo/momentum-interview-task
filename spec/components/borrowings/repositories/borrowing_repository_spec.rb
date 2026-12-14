@@ -30,7 +30,7 @@ RSpec.describe Borrowings::Repositories::BorrowingRepository do
       result = described_class.new.create(borrowing)
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(book_id: [ "is already borrowed" ])
+      expect(result.error).to eq(Common::Error.invalid(book_id: [ "is already borrowed" ]))
       expect(Borrowings::Models::Borrowing.count).to eq(1)
     end
   end
@@ -75,7 +75,7 @@ RSpec.describe Borrowings::Repositories::BorrowingRepository do
       result = described_class.new.update(borrowing)
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(return_date: [ "must be greater than or equal to 2026-12-01" ])
+      expect(result.error).to eq(Common::Error.invalid(return_date: [ "must be greater than or equal to 2026-12-01" ]))
       expect(record.reload.return_date).to be_nil
     end
 
@@ -86,7 +86,7 @@ RSpec.describe Borrowings::Repositories::BorrowingRepository do
       result = described_class.new.update(borrowing)
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(:not_found)
+      expect(result.error).to eq(Common::Error.not_found)
     end
   end
 end

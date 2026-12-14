@@ -3,7 +3,7 @@ module Books
     class AddBook
       def call(attributes)
         if Queries::SerialNumberTaken.new.call(attributes[:serial_number])
-          return Common::FailedResult.new(serial_number: [ "is already taken" ])
+          return Common::FailedResult.new(Common::Error.invalid(serial_number: [ "is already taken" ]))
         end
 
         book = Domain::Book.new(

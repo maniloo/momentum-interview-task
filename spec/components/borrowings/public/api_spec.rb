@@ -24,7 +24,7 @@ RSpec.describe Borrowings::Public::Api do
       result = api.borrow_book(book_id: book.id, reader_id: reader.id)
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(book_id: [ "is already borrowed" ])
+      expect(result.error).to eq(Common::Error.invalid(book_id: [ "is already borrowed" ]))
     end
   end
 
@@ -42,7 +42,7 @@ RSpec.describe Borrowings::Public::Api do
       result = api.return_book(0)
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(:not_found)
+      expect(result.error).to eq(Common::Error.not_found)
     end
   end
 
