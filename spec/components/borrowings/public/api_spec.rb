@@ -1,0 +1,48 @@
+require "rails_helper"
+
+RSpec.describe Borrowings::Public::Api do
+  subject(:api) { described_class.new }
+
+  describe "#borrow_book" do
+    it "borrows the book and returns the borrowing" do
+      book = create(:book)
+      reader = create(:reader)
+
+      result = travel_to(Date.new(2026, 12, 14)) { api.borrow_book(book_id: book.id, reader_id: reader.id) }
+
+      expect(result).to be_a(Common::SuccessResult)
+      expect(result.data).to be_a(Borrowings::Domain::Borrowing)
+      expect(result.data).to have_attributes(book_id: book.id, reader_id: reader.id, borrow_date: Date.new(2026, 12, 14),
+                                             due_date: Date.new(2027, 1, 13), return_date: nil)
+    end
+
+    it "returns errors when the book cannot be borrowed (already borrowed)" do
+      book = create(:book)
+      create(:borrowing, book_id: book.id, return_date: nil)
+      reader = create(:reader)
+
+      result = api.borrow_book(book_id: book.id, reader_id: reader.id)
+
+      expect(result).to be_a(Common::FailedResult)
+      expect(result.error).to eq(book_id: [ "is already borrowed" ])
+    end
+  end
+
+  describe "#return_book" do
+    it "returns the book and returns the borrowing" do
+      record = create(:borrowing, borrow_date: Date.new(2026, 12, 1), return_date: nil)
+
+      result = travel_to(Date.new(2026, 12, 14)) { api.return_book(record.id) }
+
+      expect(result).to be_a(Common::SuccessResult)
+      expect(result.data).to have_attributes(id: record.id, return_date: Date.new(2026, 12, 14))
+    end
+
+    it "returns a not found error when the borrowing does not exist" do
+      result = api.return_book(0)
+
+      expect(result).to be_a(Common::FailedResult)
+      expect(result.error).to eq(:not_found)
+    end
+  end
+end

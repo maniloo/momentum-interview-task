@@ -8,6 +8,10 @@ module Books
       def delete_book(id)
         Commands::DeleteBook.new.call(id)
       end
+
+      def find_book(id)
+        Repositories::BookRepository.new.find(id)
+      end
     end
   end
 end

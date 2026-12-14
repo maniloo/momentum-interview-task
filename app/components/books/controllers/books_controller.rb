@@ -5,7 +5,7 @@ module Books
         validation = Schemas::AddBookSchema.call(book_params)
         return render_errors(validation.errors.to_h) if validation.failure?
 
-        result = Public::Api.new.add_book(validation.to_h)
+        result = books_api.add_book(validation.to_h)
 
         if result.success?
           render json: result.data.to_h, status: :created
@@ -18,7 +18,7 @@ module Books
         validation = Schemas::DeleteBookSchema.call(id: params[:id])
         return render_errors(validation.errors.to_h) if validation.failure?
 
-        result = Public::Api.new.delete_book(validation.to_h[:id])
+        result = books_api.delete_book(validation.to_h[:id])
 
         if result.success?
           head :no_content
@@ -30,6 +30,10 @@ module Books
       end
 
       private
+
+      def books_api
+        @books_api ||= Public::Api.new
+      end
 
       def book_params
         params.require(:book).permit(:serial_number, :title, :author).to_h
