@@ -30,6 +30,24 @@ Services:
 Health check: http://localhost:3000/up
 Sidekiq dashboard (development only): http://localhost:3000/sidekiq
 
+## Running locally (RubyMine / without the app container)
+
+Requires Ruby 4.0.10 (`rbenv install 4.0.10`, picked up from `.ruby-version`).
+
+```sh
+bundle install
+docker compose up -d db redis   # Postgres on localhost:5433, Redis on localhost:6379
+bin/rails db:prepare
+bin/rails server                # API on http://localhost:3000
+bundle exec sidekiq -C config/sidekiq.yml
+bundle exec rspec
+```
+
+Defaults in `config/database.yml` point at the Compose Postgres (`localhost:5433`, `postgres`/`postgres`);
+override with `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `REDIS_URL`.
+Host ports can be changed with `DB_HOST_PORT` / `REDIS_HOST_PORT` when starting Compose.
+Don't run the local server and the `web` container at the same time - both use port 3000.
+
 ## Tests
 
 ```sh

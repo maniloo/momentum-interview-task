@@ -4,9 +4,13 @@ x-app: &app
   volumes:
     - .:/app:z
     - bundle:/usr/local/bundle
+    # Keep container tmp/log separate from the host so a local (RubyMine) run doesn't clash
+    - app_tmp:/app/tmp
+    - app_log:/app/log
   environment: &app-env
     RAILS_ENV: development
     DB_HOST: db
+    DB_PORT: 5432
     DB_USERNAME: postgres
     DB_PASSWORD: postgres
     REDIS_URL: redis://redis:6379/0
@@ -24,6 +28,9 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
+    ports:
+      # Exposed for running the app locally (e.g. RubyMine); 5433 avoids clashing with a host Postgres
+      - "${DB_HOST_PORT:-5433}:5432"
     volumes:
       - postgres:/var/lib/postgresql
     healthcheck:
@@ -34,6 +41,8 @@ services:
 
   redis:
     image: redis:8.12.2-alpine
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
     volumes:
       - redis:/data
     healthcheck:
@@ -58,3 +67,5 @@ volumes:
   postgres:
   redis:
   bundle:
+  app_tmp:
+  app_log:
