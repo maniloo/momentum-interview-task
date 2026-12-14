@@ -85,4 +85,16 @@ RSpec.describe Borrowings::Public::Api do
       expect(result.first.reader).to have_attributes(id: reader.id)
     end
   end
+
+  describe "#send_return_reminders" do
+    it "sends the reminders due on the given date and returns their number" do
+      create(:borrowing, borrow_date: Date.new(2026, 11, 14), due_date: Date.new(2026, 12, 14), return_date: nil)
+
+      result = nil
+      expect { result = api.send_return_reminders(Date.new(2026, 12, 14)) }
+        .to have_enqueued_mail(Borrowings::Mailers::ReturnReminderMailer, :due_today)
+      expect(result).to be_a(Common::SuccessResult)
+      expect(result.data).to eq(1)
+    end
+  end
 end
