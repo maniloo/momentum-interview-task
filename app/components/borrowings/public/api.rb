@@ -8,6 +8,10 @@ module Borrowings
       def return_book(id)
         Commands::ReturnBook.new.call(id)
       end
+
+      def book_borrowed?(book_id)
+        Queries::BookBorrowed.new.call(book_id)
+      end
     end
   end
 end

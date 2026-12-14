@@ -57,6 +57,17 @@ RSpec.describe "Books", type: :request do
       expect(Books::Models::Book.count).to eq(1)
     end
 
+    it "returns an error and keeps the book when it is currently borrowed" do
+      book = create(:book)
+      create(:borrowing, book_id: book.id, return_date: nil)
+
+      delete "/books/#{book.id}", as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to eq("errors" => { "id" => [ "is currently borrowed" ] })
+      expect(Books::Models::Book.exists?(book.id)).to be(true)
+    end
+
     it "returns validation errors when the id is not an integer (abc)" do
       delete "/books/abc", as: :json
 
