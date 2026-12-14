@@ -7,6 +7,16 @@ module Books
         render json: Serializers::BookListSerializer.new(books).as_json
       end
 
+      def show
+        validation = Schemas::ShowBookSchema.call(id: params[:id])
+        return render_errors(validation.errors.to_h) if validation.failure?
+
+        book = books_api.find_book_with_borrowing_history(validation.to_h[:id])
+        return render json: { errors: { id: [ "not found" ] } }, status: :not_found unless book
+
+        render json: Serializers::BookDetailsSerializer.new(book).as_json
+      end
+
       def create
         validation = Schemas::AddBookSchema.call(book_params)
         return render_errors(validation.errors.to_h) if validation.failure?

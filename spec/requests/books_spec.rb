@@ -21,6 +21,42 @@ RSpec.describe "Books", type: :request do
     end
   end
 
+  describe "GET /books/:id" do
+    it "returns the book with its borrowing history" do
+      book = create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+      reader = create(:reader, card_number: "000123", name: "Jan Kowalski", email: "jan@example.com")
+      borrowing = create(:borrowing, book_id: book.id, reader_id: reader.id, borrow_date: Date.new(2026, 12, 1),
+                                     due_date: Date.new(2026, 12, 31), return_date: nil)
+
+      get "/books/#{book.id}", as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq(
+        "id" => book.id, "serial_number" => "123456", "title" => "Solaris", "author" => "Stanisław Lem",
+        "status" => "borrowed",
+        "borrowings" => [
+          { "id" => borrowing.id, "borrow_date" => "2026-12-01", "due_date" => "2026-12-31", "return_date" => nil,
+            "reader" => { "id" => reader.id, "card_number" => "000123", "name" => "Jan Kowalski",
+                          "email" => "jan@example.com" } }
+        ]
+      )
+    end
+
+    it "returns not found when the book does not exist" do
+      get "/books/999999", as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).to eq("errors" => { "id" => [ "not found" ] })
+    end
+
+    it "returns validation errors when the id is not an integer (abc)" do
+      get "/books/abc", as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to eq("errors" => { "id" => [ "must be an integer" ] })
+    end
+  end
+
   describe "POST /books" do
     it "creates the book and returns it" do
       post "/books", params: { book: { serial_number: "123456", title: "Solaris", author: "Stanisław Lem" } }, as: :json
