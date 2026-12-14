@@ -21,4 +21,23 @@ RSpec.describe Books::Public::Api do
       expect(result.error).to eq(serial_number: [ "is already taken" ])
     end
   end
+
+  describe "#delete_book" do
+    it "deletes the book and returns it" do
+      book = create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+
+      result = api.delete_book(book.id)
+
+      expect(result).to be_a(Common::SuccessResult)
+      expect(result.data).to be_a(Books::Domain::Book)
+      expect(result.data).to have_attributes(id: book.id, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+    end
+
+    it "returns a not found error when the book does not exist" do
+      result = api.delete_book(0)
+
+      expect(result).to be_a(Common::FailedResult)
+      expect(result.error).to eq(:not_found)
+    end
+  end
 end

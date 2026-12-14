@@ -36,4 +36,32 @@ RSpec.describe "Books", type: :request do
       expect(response.parsed_body).to include("serial_number" => "123456", "title" => "Solaris", "author" => "Stanisław Lem")
     end
   end
+
+  describe "DELETE /books/:id" do
+    it "deletes the book" do
+      book = create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+
+      delete "/books/#{book.id}", as: :json
+
+      expect(response).to have_http_status(:no_content)
+      expect(Books::Models::Book.exists?(book.id)).to be(false)
+    end
+
+    it "returns not found when the book does not exist" do
+      create(:book, serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
+
+      delete "/books/999999", as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.parsed_body).to eq("errors" => { "id" => [ "not found" ] })
+      expect(Books::Models::Book.count).to eq(1)
+    end
+
+    it "returns validation errors when the id is not an integer (abc)" do
+      delete "/books/abc", as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to eq("errors" => { "id" => [ "must be an integer" ] })
+    end
+  end
 end
