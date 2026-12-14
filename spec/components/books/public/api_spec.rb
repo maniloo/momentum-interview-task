@@ -12,11 +12,13 @@ RSpec.describe Books::Public::Api do
       expect(result.data).to have_attributes(serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
     end
 
-    it "returns errors when the book cannot be added" do
-      result = api.add_book(serial_number: "123456", title: "Solaris")
+    it "returns errors when the book cannot be added (serial number 123456 taken)" do
+      create(:book, serial_number: "123456", title: "Dune", author: "Frank Herbert")
+
+      result = api.add_book(serial_number: "123456", title: "Solaris", author: "Stanisław Lem")
 
       expect(result).to be_a(Common::FailedResult)
-      expect(result.error).to eq(author: [ "is missing" ])
+      expect(result.error).to eq(serial_number: [ "is already taken" ])
     end
   end
 end
